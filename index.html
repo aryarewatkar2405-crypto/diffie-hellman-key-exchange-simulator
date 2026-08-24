@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Interactive Diffie-Hellman Key Exchange Simulator. Step-by-step visual demonstration of public key cryptography and secure shared secret generation over an insecure channel.">
+  <meta name="keywords" content="Diffie-Hellman, Cryptography, Key Exchange, Cyber Security, Modular Arithmetic, Educational Simulator">
+  <title>Diffie-Hellman Key Exchange Simulator</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+</head>
+<body>
+  <!-- Ambient background glow elements -->
+  <div class="glow-orb orb-1" aria-hidden="true"></div>
+  <div class="glow-orb orb-2" aria-hidden="true"></div>
+  <div class="glow-orb orb-3" aria-hidden="true"></div>
+
+  <div class="app-container">
+    <!-- Header Section -->
+    <header class="header">
+      <div class="header-badge">
+        <svg class="badge-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+          <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+        </svg>
+        <span>Cryptographic Protocol Simulator</span>
+      </div>
+      
+      <h1 class="main-heading">Diffie-Hellman Key Exchange Simulator</h1>
+      <p class="subtitle">Interactive visualization of secure shared-key establishment over an insecure channel</p>
+
+      <!-- Presentation Demo Example Reference Bar -->
+      <div class="demo-reference-bar glass-card">
+        <div class="demo-header">
+          <div class="demo-tag">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="5 3 19 12 5 21 5 3"></polygon>
+            </svg>
+            Demo Example
+          </div>
+          <span class="demo-tag-label">Presentation Reference (Default)</span>
+        </div>
+        <div class="demo-params-grid">
+          <div class="demo-param-item">
+            <span class="demo-lbl">Prime Modulus:</span>
+            <span class="demo-val">p = 23</span>
+          </div>
+          <div class="demo-param-item">
+            <span class="demo-lbl">Generator Base:</span>
+            <span class="demo-val">g = 5</span>
+          </div>
+          <div class="demo-param-item">
+            <span class="demo-lbl">Alice Private:</span>
+            <span class="demo-val">a = 6</span>
+          </div>
+          <div class="demo-param-item">
+            <span class="demo-lbl">Bob Private:</span>
+            <span class="demo-val">b = 15</span>
+          </div>
+        </div>
+        <div class="demo-actions">
+          <button id="load-demo-btn" class="btn btn-sm btn-primary" title="Quickly load presentation default values">
+            <svg class="btn-icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+            </svg>
+            Load Demo Values
+          </button>
+        </div>
+      </div>
+
+      <!-- Global Controls Bar -->
+      <div class="global-actions">
+        <button id="reset-btn" class="btn btn-outline" title="Reset simulator to initial state">
+          <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"></path>
+            <path d="M3 3v5h5"></path>
+          </svg>
+          Reset Simulator
+        </button>
+
+        <div class="preset-dropdown-container">
+          <button id="example-btn" class="btn btn-secondary">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path>
+              <rect x="8" y="2" width="8" height="4" rx="1" ry="1"></rect>
+            </svg>
+            Try Another Example
+            <svg class="dropdown-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="6 9 12 15 18 9"></polyline>
+            </svg>
+          </button>
+          <div id="presets-menu" class="dropdown-menu">
+            <button class="preset-item" data-p="23" data-g="5" data-a="6" data-b="15">
+              <span class="preset-title">Standard Demo (Default)</span>
+              <span class="preset-details">p = 23, g = 5, a = 6, b = 15</span>
+            </button>
+            <button class="preset-item" data-p="47" data-g="5" data-a="8" data-b="13">
+              <span class="preset-title">Medium Prime Example</span>
+              <span class="preset-details">p = 47, g = 5, a = 8, b = 13</span>
+            </button>
+            <button class="preset-item" data-p="97" data-g="5" data-a="19" data-b="31">
+              <span class="preset-title">Larger Prime Example</span>
+              <span class="preset-details">p = 97, g = 5, a = 19, b = 31</span>
+            </button>
+            <button class="preset-item" data-p="101" data-g="2" data-a="14" data-b="25">
+              <span class="preset-title">Generator g = 2 Example</span>
+              <span class="preset-details">p = 101, g = 2, a = 14, b = 25</span>
+            </button>
+            <button id="random-preset-btn" class="preset-item preset-item-special">
+              <span class="preset-title">🎲 Generate Random Safe Parameters</span>
+              <span class="preset-details">Generates a random prime, generator, &amp; private keys</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Visual Protocol Flowchart Indicator -->
+    <div class="flowchart-indicator">
+      <div class="flow-step" id="flow-step-1">Public Parameters</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step" id="flow-step-2">Private Keys</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step" id="flow-step-3">Public Key Generation</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step" id="flow-step-4">Public Key Exchange</div>
+      <div class="flow-arrow">→</div>
+      <div class="flow-step" id="flow-step-5">Shared Secret</div>
+    </div>
+
+    <!-- Step Progress Tracker -->
+    <nav class="step-nav" aria-label="Simulation steps">
+      <div class="step-track">
+        <div class="step-progress-bar" id="step-progress-bar"></div>
+      </div>
+      <div class="step-nodes">
+        <button class="step-node active" id="step-node-1" data-step="1">
+          <div class="step-circle">01</div>
+          <div class="step-label">01 — Public Parameters</div>
+        </button>
+        <button class="step-node" id="step-node-2" data-step="2">
+          <div class="step-circle">02</div>
+          <div class="step-label">02 — Private Keys &amp; Exchange</div>
+        </button>
+        <button class="step-node" id="step-node-3" data-step="3">
+          <div class="step-circle">03</div>
+          <div class="step-label">03 — Shared Secret</div>
+        </button>
+      </div>
+    </nav>
+
+    <!-- SECTION 1: Introduction & Concept Cards -->
+    <section class="section intro-section">
+      <div class="intro-banner glass-card">
+        <div class="intro-content">
+          <h2 class="section-title">What is Diffie-Hellman?</h2>
+          <p class="intro-description">
+            Diffie-Hellman Key Exchange is a cryptographic method that allows two parties to establish a shared secret over an insecure communication channel without directly transmitting the secret key.
+          </p>
+        </div>
+      </div>
+
+      <div class="concept-cards-grid">
+        <div class="concept-card glass-card">
+          <div class="concept-icon-wrap icon-cyan">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="2" y1="12" x2="22" y2="12"></line>
+              <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+            </svg>
+          </div>
+          <h3 class="concept-title">1. Public Parameters</h3>
+          <p class="concept-text">
+            Prime number (<span class="math-sym">p</span>) and base generator (<span class="math-sym">g</span>) agreed upon openly. Known to everyone including potential eavesdroppers.
+          </p>
+        </div>
+
+        <div class="concept-card glass-card">
+          <div class="concept-icon-wrap icon-purple">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+          </div>
+          <h3 class="concept-title">2. Private Keys</h3>
+          <p class="concept-text">
+            Secret integers (<span class="math-sym">a</span> for Alice, <span class="math-sym">b</span> for Bob) chosen privately. <strong>Never</strong> shared, transmitted, or revealed.
+          </p>
+        </div>
+
+        <div class="concept-card glass-card">
+          <div class="concept-icon-wrap icon-green">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 2l-2 2m-1-1l-3 3m4 4l-9 9a2.828 2.828 0 0 1-4 0l-2-2a2.828 2.828 0 0 1 0-4l9-9a2.828 2.828 0 0 1 4 0l2 2z"></path>
+              <circle cx="7.5" cy="16.5" r="1.5"></circle>
+            </svg>
+          </div>
+          <h3 class="concept-title">3. Shared Secret</h3>
+          <p class="concept-text">
+            Both parties compute the exact same secret key (<span class="math-sym">K</span>) using modular arithmetic without the eavesdropper ever being able to deduce it.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: Step 1 — Public Parameters -->
+    <section class="section simulation-section active-step" id="section-step-1">
+      <div class="glass-card main-step-card">
+        <div class="card-header">
+          <div class="step-tag">Step 01</div>
+          <h2 class="card-title">Public Parameters</h2>
+        </div>
+        <p class="card-subtitle">
+          Choose a shared prime number (<span class="math-sym">p</span>) and a generator base (<span class="math-sym">g</span>).
+        </p>
+
+        <div class="inputs-grid-2">
+          <div class="input-group">
+            <label for="input-p" class="input-label">
+              <span>Prime Number (<span class="math-sym">p</span>)</span>
+              <span class="label-info" id="p-status-badge">Prime ✓</span>
+            </label>
+            <div class="input-wrapper">
+              <input type="number" id="input-p" value="23" min="3" max="999999" class="styled-input" placeholder="e.g. 23">
+              <span class="input-unit">modulus</span>
+            </div>
+            <div class="input-feedback" id="p-feedback"></div>
+          </div>
+
+          <div class="input-group">
+            <label for="input-g" class="input-label">
+              <span>Generator (<span class="math-sym">g</span>)</span>
+              <span class="label-info">Base</span>
+            </label>
+            <div class="input-wrapper">
+              <input type="number" id="input-g" value="5" min="2" max="999998" class="styled-input" placeholder="e.g. 5">
+              <span class="input-unit">base</span>
+            </div>
+            <div class="input-feedback" id="g-feedback"></div>
+          </div>
+        </div>
+
+        <div class="info-callout">
+          <svg class="info-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          <div>
+            <strong>Public Note:</strong> These values (<span class="math-sym">p = <span class="val-p">23</span></span>, <span class="math-sym">g = <span class="val-g">5</span></span>) are public and can be known by both Alice and Bob.
+          </div>
+        </div>
+
+        <div class="step-actions">
+          <button id="step1-continue-btn" class="btn btn-primary">
+            Continue to Step 02: Private Keys
+            <svg class="btn-icon-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="9 18 15 12 9 6"></polyline>
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 3: Step 2 — Private Keys & Public Keys Calculation -->
+    <section class="section simulation-section" id="section-step-2">
+      <div class="glass-card main-step-card">
+        <div class="card-header">
+          <div class="step-tag">Step 02</div>
+          <h2 class="card-title">Private Keys &amp; Public Key Generation</h2>
+        </div>
+        <p class="card-subtitle">
+          Alice and Bob independently select private keys (<span class="math-sym">a</span>, <span class="math-sym">b</span>) and calculate their public keys (<span class="math-sym">A</span>, <span class="math-sym">B</span>).
+        </p>
+
+        <div class="actors-grid">
+          <!-- Alice's Card -->
+          <div class="actor-card alice-card">
+            <div class="actor-header">
+              <div class="actor-avatar avatar-alice">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+              </div>
+              <div>
+                <h3 class="actor-name">ALICE</h3>
+                <span class="actor-role">Participant A</span>
+              </div>
+              <div class="secret-shield-badge" title="Kept Secret Locally">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+                <span>Private Key 🔒</span>
+              </div>
+            </div>
+
+            <div class="actor-body">
+              <div class="input-group">
+                <label for="input-a" class="input-label">
+                  <span>Alice Private Key (<span class="math-sym">a</span>)</span>
+                  <span class="secret-indicator">🔒 Keep Secret</span>
+                </label>
+                <div class="input-wrapper secret-input-wrapper">
+                  <input type="number" id="input-a" value="6" min="1" class="styled-input secret-input" placeholder="e.g. 6">
+                </div>
+                <div class="input-feedback" id="a-feedback"></div>
+              </div>
+
+              <!-- 3-Line Step-by-Step Educational Calculation Card -->
+              <div class="step-calc-card">
+                <div class="step-calc-header">Alice Public Key Calculation</div>
+                <div class="step-calc-line line-formula">A = g<sup>a</sup> mod p</div>
+                <div class="step-calc-line line-substitution">A = <span class="val-g">5</span><sup><span class="val-a">6</span></sup> mod <span class="val-p">23</span></div>
+                <div class="step-calc-line line-result" id="alice-public-result-line">A = <span class="result-num" id="val-A">8</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bob's Card -->
+          <div class="actor-card bob-card">
+            <div class="actor-header">
+              <div class="actor-avatar avatar-bob">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+              </div>
+              <div>
+                <h3 class="actor-name">BOB</h3>
+                <span class="actor-role">Participant B</span>
+              </div>
+              <div class="secret-shield-badge" title="Kept Secret Locally">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                </svg>
+                <span>Private Key 🔒</span>
+              </div>
+            </div>
+
+            <div class="actor-body">
+              <div class="input-group">
+                <label for="input-b" class="input-label">
+                  <span>Bob Private Key (<span class="math-sym">b</span>)</span>
+                  <span class="secret-indicator">🔒 Keep Secret</span>
+                </label>
+                <div class="input-wrapper secret-input-wrapper">
+                  <input type="number" id="input-b" value="15" min="1" class="styled-input secret-input" placeholder="e.g. 15">
+                </div>
+                <div class="input-feedback" id="b-feedback"></div>
+              </div>
+
+              <!-- 3-Line Step-by-Step Educational Calculation Card -->
+              <div class="step-calc-card">
+                <div class="step-calc-header">Bob Public Key Calculation</div>
+                <div class="step-calc-line line-formula">B = g<sup>b</sup> mod p</div>
+                <div class="step-calc-line line-substitution">B = <span class="val-g">5</span><sup><span class="val-b">15</span></sup> mod <span class="val-p">23</span></div>
+                <div class="step-calc-line line-result" id="bob-public-result-line">B = <span class="result-num" id="val-B">19</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-actions">
+          <button id="calc-public-keys-btn" class="btn btn-primary">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+            </svg>
+            Generate Public Keys
+          </button>
+        </div>
+
+        <!-- Visual Communication Diagram Section (Alice <-> Bob) -->
+        <div class="comm-diagram-wrapper" id="comm-diagram-wrapper">
+          <div class="comm-diagram-header">
+            <span class="comm-diagram-title">Alice ↔ Bob Key Exchange Communication</span>
+            <span class="comm-diagram-badge">Public keys are exchanged</span>
+          </div>
+
+          <div class="comm-diagram-grid">
+            <!-- Alice Node Column -->
+            <div class="comm-col comm-col-alice">
+              <div class="comm-party-name">ALICE</div>
+              
+              <div class="comm-card comm-private-card">
+                <div class="comm-badge-lock">🔒 Local Secret</div>
+                <div class="comm-val-lbl">Private Key (a):</div>
+                <div class="comm-val-num" id="bridge-a">6</div>
+              </div>
+
+              <div class="comm-down-arrow">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <polyline points="19 12 12 19 5 12"></polyline>
+                </svg>
+                <span>Calculated Locally</span>
+              </div>
+
+              <div class="comm-card comm-public-card">
+                <div class="comm-badge-pub">📤 Public Key</div>
+                <div class="comm-val-lbl">Alice Public Key (A):</div>
+                <div class="comm-val-num" id="bridge-A">8</div>
+              </div>
+            </div>
+
+            <!-- Insecure Channel Column -->
+            <div class="comm-col comm-col-channel">
+              <div class="channel-title-badge">
+                <span class="pulse-dot"></span>
+                Insecure Public Channel (Internet)
+              </div>
+
+              <div class="channel-arrow-track track-right">
+                <div class="channel-arrow-label">Alice sends A = <span class="track-val-A">8</span> ───────────→</div>
+                <div class="packet-beam beam-a">
+                  <div class="packet-token token-a" id="packet-a">Public Key A = 8</div>
+                </div>
+              </div>
+
+              <div class="channel-arrow-track track-left">
+                <div class="channel-arrow-label">←─────────── Bob sends B = <span class="track-val-B">19</span></div>
+                <div class="packet-beam beam-b">
+                  <div class="packet-token token-b" id="packet-b">Public Key B = 19</div>
+                </div>
+              </div>
+
+              <div class="security-banner-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                </svg>
+                <span><strong>Private keys are NEVER transmitted</strong></span>
+              </div>
+            </div>
+
+            <!-- Bob Node Column -->
+            <div class="comm-col comm-col-bob">
+              <div class="comm-party-name">BOB</div>
+
+              <div class="comm-card comm-private-card">
+                <div class="comm-badge-lock">🔒 Local Secret</div>
+                <div class="comm-val-lbl">Private Key (b):</div>
+                <div class="comm-val-num" id="bridge-b">15</div>
+              </div>
+
+              <div class="comm-down-arrow">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <line x1="12" y1="5" x2="12" y2="19"></line>
+                  <polyline points="19 12 12 19 5 12"></polyline>
+                </svg>
+                <span>Calculated Locally</span>
+              </div>
+
+              <div class="comm-card comm-public-card">
+                <div class="comm-badge-pub">📤 Public Key</div>
+                <div class="comm-val-lbl">Bob Public Key (B):</div>
+                <div class="comm-val-num" id="bridge-B">19</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="step-actions exchange-actions">
+            <button id="trigger-exchange-btn" class="btn btn-secondary">
+              <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="17 1 21 5 17 9"></polyline>
+                <path d="M3 11V9a4 4 0 0 1 4-4h14"></path>
+                <polyline points="7 23 3 19 7 15"></polyline>
+                <path d="M21 13v2a4 4 0 0 1-4 4H3"></path>
+              </svg>
+              Replay Transmission Animation
+            </button>
+            <button id="continue-to-secret-btn" class="btn btn-primary">
+              Proceed to Step 03: Shared Secret
+              <svg class="btn-icon-right" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <polyline points="9 18 15 12 9 6"></polyline>
+              </svg>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: Step 3 — Generate Shared Secret -->
+    <section class="section simulation-section" id="section-step-3">
+      <div class="glass-card main-step-card">
+        <div class="card-header">
+          <div class="step-tag">Step 03</div>
+          <h2 class="card-title">Generate Shared Secret</h2>
+        </div>
+        <p class="card-subtitle">
+          Alice uses Bob's public key (<span class="math-sym">B</span>) with her private key (<span class="math-sym">a</span>). Bob uses Alice's public key (<span class="math-sym">A</span>) with his private key (<span class="math-sym">b</span>).
+        </p>
+
+        <div class="actors-grid">
+          <!-- Alice Shared Secret Calculation -->
+          <div class="actor-card alice-card">
+            <div class="actor-header">
+              <div class="actor-avatar avatar-alice">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+              </div>
+              <div>
+                <h3 class="actor-name">Alice Calculates Secret</h3>
+                <span class="actor-role">Uses Bob's Public Key (B) &amp; Own Private Key (a)</span>
+              </div>
+            </div>
+
+            <div class="actor-body">
+              <!-- 3-Line Step-by-Step Educational Calculation Card -->
+              <div class="step-calc-card">
+                <div class="step-calc-header">Alice Shared Secret Formula</div>
+                <div class="step-calc-line line-formula">K = B<sup>a</sup> mod p</div>
+                <div class="step-calc-line line-substitution">K = <span class="val-B">19</span><sup><span class="val-a">6</span></sup> mod <span class="val-p">23</span></div>
+                <div class="step-calc-line line-result line-result-secret" id="alice-secret-result-line">K = <span class="result-num" id="val-KA">2</span></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Bob Shared Secret Calculation -->
+          <div class="actor-card bob-card">
+            <div class="actor-header">
+              <div class="actor-avatar avatar-bob">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
+                  <circle cx="12" cy="7" r="4"></circle>
+                </svg>
+              </div>
+              <div>
+                <h3 class="actor-name">Bob Calculates Secret</h3>
+                <span class="actor-role">Uses Alice's Public Key (A) &amp; Own Private Key (b)</span>
+              </div>
+            </div>
+
+            <div class="actor-body">
+              <!-- 3-Line Step-by-Step Educational Calculation Card -->
+              <div class="step-calc-card">
+                <div class="step-calc-header">Bob Shared Secret Formula</div>
+                <div class="step-calc-line line-formula">K = A<sup>b</sup> mod p</div>
+                <div class="step-calc-line line-substitution">K = <span class="val-A">8</span><sup><span class="val-b">15</span></sup> mod <span class="val-p">23</span></div>
+                <div class="step-calc-line line-result line-result-secret" id="bob-secret-result-line">K = <span class="result-num" id="val-KB">2</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="step-actions">
+          <button id="calc-shared-secret-btn" class="btn btn-primary btn-lg">
+            <svg class="btn-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 2l-2 2m-1-1l-3 3m4 4l-9 9a2.828 2.828 0 0 1-4 0l-2-2a2.828 2.828 0 0 1 0-4l9-9a2.828 2.828 0 0 1 4 0l2 2z"></path>
+              <circle cx="7.5" cy="16.5" r="1.5"></circle>
+            </svg>
+            Generate Shared Secret
+          </button>
+        </div>
+
+        <!-- Prominent Success Result Card -->
+        <div class="shared-result-banner" id="shared-result-banner">
+          <div class="success-icon-wrap">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3">
+              <polyline points="20 6 9 17 4 12"></polyline>
+            </svg>
+          </div>
+          <div class="result-content">
+            <div class="result-badge">✓ SHARED SECRET ESTABLISHED</div>
+            <div class="result-secrets-comparison">
+              <span class="secret-chip">Alice Secret: <strong id="chip-ka">2</strong></span>
+              <span class="secret-chip-equals">=</span>
+              <span class="secret-chip">Bob Secret: <strong id="chip-kb">2</strong></span>
+            </div>
+            <div class="result-key-display">
+              Shared Secret = <span class="final-key" id="val-shared-secret">2</span>
+            </div>
+            <p class="result-explanation">
+              "Both parties independently generated the same secret."
+            </p>
+            <p class="result-sub-explanation">
+              Alice and Bob generated the same secret without transmitting it. Anyone eavesdropping on the channel only saw <span class="math-sym">p = <span class="val-p">23</span></span>, <span class="math-sym">g = <span class="val-g">5</span></span>, <span class="math-sym">A = <span class="val-A">8</span></span>, and <span class="math-sym">B = <span class="val-B">19</span></span>, but cannot compute <span class="math-sym">K = <span class="val-shared-secret">2</span></span> without solving the computationally hard Discrete Logarithm Problem.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 5: How It Works & Chronology -->
+    <section class="section how-it-works-section">
+      <h2 class="section-title text-center">How Diffie-Hellman Works</h2>
+      <p class="section-subtitle text-center">A step-by-step conceptual walkthrough of the protocol</p>
+
+      <div class="timeline-grid">
+        <div class="timeline-card glass-card">
+          <div class="timeline-num">1</div>
+          <h3 class="timeline-card-title">Agreement on Public Parameters</h3>
+          <p>Alice and Bob agree on public parameters <span class="math-sym">p</span> (a prime number) and <span class="math-sym">g</span> (a generator base).</p>
+        </div>
+
+        <div class="timeline-card glass-card">
+          <div class="timeline-num">2</div>
+          <h3 class="timeline-card-title">Alice Chooses Private Key</h3>
+          <p>Alice chooses a private integer <span class="math-sym">a</span> that stays secret on her local device.</p>
+        </div>
+
+        <div class="timeline-card glass-card">
+          <div class="timeline-num">3</div>
+          <h3 class="timeline-card-title">Bob Chooses Private Key</h3>
+          <p>Bob chooses a private integer <span class="math-sym">b</span> that stays secret on his local device.</p>
+        </div>
+
+        <div class="timeline-card glass-card">
+          <div class="timeline-num">4</div>
+          <h3 class="timeline-card-title">Calculate Public Keys</h3>
+          <p>Both calculate public keys using modular powers: <span class="math-sym">A = g<sup>a</sup> mod p</span> and <span class="math-sym">B = g<sup>b</sup> mod p</span>.</p>
+        </div>
+
+        <div class="timeline-card glass-card">
+          <div class="timeline-num">5</div>
+          <h3 class="timeline-card-title">Exchange Public Keys Only</h3>
+          <p>They exchange only their public keys (<span class="math-sym">A</span> and <span class="math-sym">B</span>). <strong>The private keys are never shared.</strong></p>
+        </div>
+
+        <div class="timeline-card glass-card">
+          <div class="timeline-num">6</div>
+          <h3 class="timeline-card-title">Independent Secret Calculation</h3>
+          <p>Both independently calculate the same shared key: <span class="math-sym">K = B<sup>a</sup> mod p = A<sup>b</sup> mod p = g<sup>ab</sup> mod p</span>.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 6: Formulas Reference Section -->
+    <section class="section formulas-section">
+      <h2 class="section-title text-center">Mathematical Formulas</h2>
+      <p class="section-subtitle text-center">Core modular equations powering the Diffie-Hellman protocol</p>
+
+      <div class="formulas-grid">
+        <div class="formula-card glass-card">
+          <div class="formula-tag">Alice Public Key</div>
+          <div class="formula-math">A = g<sup>a</sup> mod p</div>
+          <p class="formula-desc">Alice exponentiates base <span class="math-sym">g</span> with her private key <span class="math-sym">a</span> modulo <span class="math-sym">p</span>.</p>
+        </div>
+
+        <div class="formula-card glass-card">
+          <div class="formula-tag">Bob Public Key</div>
+          <div class="formula-math">B = g<sup>b</sup> mod p</div>
+          <p class="formula-desc">Bob exponentiates base <span class="math-sym">g</span> with his private key <span class="math-sym">b</span> modulo <span class="math-sym">p</span>.</p>
+        </div>
+
+        <div class="formula-card glass-card">
+          <div class="formula-tag">Alice Shared Secret</div>
+          <div class="formula-math">K = B<sup>a</sup> mod p</div>
+          <p class="formula-desc">Alice raises Bob's public key <span class="math-sym">B</span> to her secret power <span class="math-sym">a</span>.</p>
+        </div>
+
+        <div class="formula-card glass-card">
+          <div class="formula-tag">Bob Shared Secret</div>
+          <div class="formula-math">K = A<sup>b</sup> mod p</div>
+          <p class="formula-desc">Bob raises Alice's public key <span class="math-sym">A</span> to his secret power <span class="math-sym">b</span>.</p>
+        </div>
+      </div>
+
+      <!-- Mathematical Proof Callout -->
+      <div class="proof-card glass-card">
+        <h3 class="proof-title">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="16" y1="13" x2="8" y2="13"></line>
+            <line x1="16" y1="17" x2="8" y2="17"></line>
+            <polyline points="10 9 9 9 8 9"></polyline>
+          </svg>
+          Why do both calculations yield the exact same Secret Key?
+        </h3>
+        <div class="proof-math">
+          K<sub>Alice</sub> = B<sup>a</sup> mod p = (g<sup>b</sup>)<sup>a</sup> mod p = g<sup>ba</sup> mod p = g<sup>ab</sup> mod p<br>
+          K<sub>Bob</sub> = A<sup>b</sup> mod p = (g<sup>a</sup>)<sup>b</sup> mod p = g<sup>ab</sup> mod p
+        </div>
+        <p class="proof-text">
+          Because exponentiation is commutative under modular arithmetic, <span class="math-sym">(g<sup>a</sup>)<sup>b</sup> ≡ (g<sup>b</sup>)<sup>a</sup> ≡ g<sup>ab</sup> (mod p)</span>. Both parties arrive at the identical secret value <span class="math-sym">K</span> without ever disclosing <span class="math-sym">a</span> or <span class="math-sym">b</span>.
+        </p>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="footer-content">
+        <div class="footer-title">Diffie-Hellman Key Exchange Simulator</div>
+        <div class="footer-sub">Educational Cryptography Project</div>
+        <div class="footer-badges">
+          <span class="f-badge">HTML5 / CSS3 / Vanilla JS</span>
+          <span class="f-badge">Static &amp; Offline Compatible</span>
+          <span class="f-badge">GitHub Pages Ready</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
